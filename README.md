@@ -29,6 +29,8 @@ Key design choices:
 
 - **Checkout Sessions API, Stripe-hosted page.** Stripe handles the payment form, 3D Secure,
   wallets and local payment methods. Our server only creates the session.
+- **Managed Payments is turned off per session.** Some new Stripe accounts enable it by default; it makes
+  Stripe the merchant of record and requires a tax code on every product. This demo is the merchant itself.
 - **Prices are looked up by `lookup_key`** (`standard_monthly`, `premium_annual`, …), so no
   Stripe IDs are hard-coded. The catalog is defined once in `server/src/plans.ts`.
 - **The server decides the price.** The browser only sends a plan key and currency; the server

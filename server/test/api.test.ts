@@ -118,6 +118,7 @@ describe('POST /api/checkout-sessions', () => {
       mode: 'subscription',
       line_items: [{ price: 'price_premium_annual', quantity: 1 }],
       currency: 'eur',
+      managed_payments: { enabled: false },
       success_url: 'http://localhost:5173/success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'http://localhost:5173/?canceled=true',
     });

@@ -53,6 +53,11 @@ checkoutSessionsRouter.post('/', async (req, res) => {
     // enabled in the Dashboard AND fits this currency, the customer's country,
     // and recurring payments (dynamic payment methods).
 
+    // Managed Payments (Stripe as merchant of record) is on by default for some new accounts.
+    // It requires a tax code on every product and decides which payment methods are allowed,
+    // so we turn it off: this demo is the merchant and chooses its own payment methods.
+    managed_payments: { enabled: false },
+
     // Stripe replaces {CHECKOUT_SESSION_ID} with the real session ID when redirecting.
     success_url: `${config.clientUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${config.clientUrl}/?canceled=true`,
