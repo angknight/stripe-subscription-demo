@@ -140,67 +140,14 @@ They check that:
 
 Server tests are in `server/test/`; client tests sit next to the code they test.
 
-## Running Your Own Copy (Optional)
+## Running It Locally
 
-You don't need this to try the demo; the live link above is fully set up. These steps are for running the
-code yourself, locally or on your own Vercel project.
+Optional: the live demo above is all you need to try it. To run the code yourself, use your own Stripe
+**test** key (the demo's key isn't in this repo), so plans and payments go to your own Stripe account:
 
-### What's Different in Your Copy
-
-The code doesn't contain any Stripe account. It uses whichever account's secret key you give it, and the
-live demo's key is (of course) not in this repo. So your copy runs against **your own Stripe account**:
-
-| | Live Demo | Your Copy |
-|---|---|---|
-| Stripe account | The demo's own test account | Your Stripe account, via your own **test** secret key |
-| Plans and prices | Already created | Created in your account when you run `npm run seed` |
-| Payment methods on Checkout | Those enabled on the demo's account | Those **you** enable in your Dashboard. Some depend on your account's country, so your list may differ from the table above |
-| Webhook signing secret | Set up for the live URL | Your own: printed by `stripe listen` locally, or from your own webhook endpoint when deployed |
-| Address | https://stripe-subscription-no-bench-demo.vercel.app | http://localhost:5173, or your own Vercel URL |
-| Payments and test data | Appear in the demo's Stripe Dashboard | Appear in **your** Stripe Dashboard |
-
-You don't need to change Managed Payments in your Dashboard: the code turns it off on every Checkout Session.
-If Checkout refuses to open because your account has no business name, set one under
-**Settings → Business → Public details** in your Stripe Dashboard.
-
-### Run It Locally
-
-Prerequisites: Node.js 20+, the [Stripe CLI](https://docs.stripe.com/stripe-cli), and a Stripe account.
-
-1. **Install packages**
-   ```sh
-   npm install
-   ```
-2. **Add your test key.** Copy `.env.example` to `.env` and paste your **test** secret key (`sk_test_…`) from
-   https://dashboard.stripe.com/test/apikeys. `.env` is git-ignored, so the key never leaves your machine.
-3. **Create the plans in your Stripe account.** The script refuses to run with a live key.
-   ```sh
-   npm run seed
-   ```
-4. **Turn on payment methods** you want to offer at https://dashboard.stripe.com/test/settings/payment_methods
-   (see the table above). Cards work without this step.
-5. **Forward webhooks** (optional; checkout works without them). In a second terminal, run the commands below,
-   and put the `whsec_…` it prints into `.env` as `STRIPE_WEBHOOK_SECRET`:
-   ```sh
-   stripe login
-   stripe listen --forward-to localhost:4242/api/webhook
-   ```
-6. **Start the app** and open http://localhost:5173
-   ```sh
-   npm run dev
-   ```
-
-### Deploy Your Copy to Vercel (Free)
-
-1. Fork or push this repo to your own GitHub account.
-2. On https://vercel.com, choose **Add New → Project** and import the repo. Leave the build settings
-   as they are; `vercel.json` sets them.
-3. Under **Environment Variables** (for Production), add your `STRIPE_SECRET_KEY` (test key) and `NODEJS_HELPERS=0`.
-   The second one lets the webhook read the raw request body. You don't need `CLIENT_URL`; the server uses
-   your Vercel production URL automatically.
-4. Deploy. In your Stripe Dashboard, go to **Developers → Webhooks**, add an endpoint at
-   `https://<your-app>.vercel.app/api/webhook` with these events:
-   `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`,
-   `customer.subscription.updated`, `customer.subscription.deleted`.
-   Then add its signing secret to Vercel as `STRIPE_WEBHOOK_SECRET` and redeploy (Vercel applies
-   environment variable changes only to new deployments).
+```sh
+npm install
+cp .env.example .env    # then paste your sk_test_... key into .env
+npm run seed            # creates the plans in your Stripe account
+npm run dev             # then visit http://localhost:5173
+```
