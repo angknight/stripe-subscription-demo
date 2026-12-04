@@ -16,13 +16,15 @@
   --accent: #c8f53c;                /* electric lime: buttons, checkmarks, links, badge */
   --accent-hover: #d9fa75;          /* button hover */
   --on-accent: #0b0d24;             /* text on lime and on the lime-to-violet gradient */
-  --accent-2: #8b7dff;              /* violet: selected toggle, gradients */
+  --accent-2: #b4abff;              /* soft violet: selected toggle, gradients (9.3:1 with --on-accent-2) */
   --on-accent-2: #0b0d24;           /* text on violet */
 
   --radius: 14px;
-  /* Used for the ribbon, featured plan and success card. "in oklch" blends through vivid colors
-     instead of the muddy gray you get between opposite colors in plain RGB. */
-  --gradient: linear-gradient(in oklch 120deg, var(--accent), var(--accent-2));
+  /* Used for the ribbon, featured plan, success card and headline. A plain lime-to-violet blend either
+     sweeps through neon cyan and blue (busy behind text) or fades to a muddy gray in the middle, so a
+     soft aqua stop keeps it colorful but calm. Dark text stays above 9:1 everywhere along it. */
+  --gradient-mid: #8fdfe0;
+  --gradient: linear-gradient(in oklab 120deg, var(--accent), var(--gradient-mid), var(--accent-2));
 
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -59,7 +61,7 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 
 /* Headline fades from the text color into the accent colors. Large text, so each color only needs 3:1. */
 .hero h1 {
   font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0 0 12px; letter-spacing: -0.03em;
-  background: linear-gradient(in oklch 100deg, var(--text) 35%, var(--accent) 70%, var(--accent-2));
+  background: linear-gradient(in oklab 100deg, var(--text) 35%, var(--accent) 65%, var(--gradient-mid) 82%, var(--accent-2));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .hero p { color: var(--text-muted); margin: 0; font-size: 1.1rem; }
@@ -72,7 +74,12 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 
 .badge { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
 
 .region-picker { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; }
-.region-picker select { background: var(--surface); color: var(--text); border: 1px solid var(--control-border); border-radius: 10px; padding: 9px 12px; font: inherit; cursor: pointer; }
+/* The browser's built-in arrow can't be repositioned, so hide it and draw our own chevron 14px in from the right edge. */
+.region-picker select {
+  appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23f2f3ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+  color: var(--text); border: 1px solid var(--control-border); border-radius: 10px; padding: 9px 40px 9px 12px; font: inherit; cursor: pointer;
+}
 
 .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 760px; margin: 0 auto; }
 
@@ -83,7 +90,8 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 
   background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--gradient) border-box;
   box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--accent-2) 55%, transparent);
 }
-.plan-ribbon { position: absolute; top: -12px; left: 28px; background: var(--gradient); color: var(--on-accent); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+/* top is minus half the ribbon's height, so it stays centered on the card's top border. */
+.plan-ribbon { position: absolute; top: -14px; left: 28px; background: var(--gradient); color: var(--on-accent); font-size: 0.85rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
 .plan-card h2 { margin: 0; font-size: 1.4rem; }
 .plan-description { color: var(--text-muted); margin: 4px 0 20px; }
 .plan-price { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; }
