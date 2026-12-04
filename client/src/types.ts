@@ -31,4 +31,10 @@ export interface SessionSummary {
   amountTotal: number | null;
   currency: string | null;
   subscriptionStatus: string | null;
+  /** Unix timestamp (seconds) when the subscription started. */
+  startDate: number | null;
+  /** Unix timestamp (seconds) of the next charge. */
+  nextBillingDate: number | null;
+  /** What each renewal charges, in the smallest currency unit. */
+  renewalAmount: number | null;
 }

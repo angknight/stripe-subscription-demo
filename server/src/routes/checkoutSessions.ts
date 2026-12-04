@@ -94,6 +94,8 @@ checkoutSessionsRouter.get('/:id', async (req, res) => {
 
   const lineItem = session.line_items?.data[0];
   const subscription = session.subscription as Stripe.Subscription | null; // expanded above
+  // The billing period lives on the subscription's item (one item: the plan they picked).
+  const subscriptionItem = subscription?.items?.data[0];
 
   res.json({
     // "complete" once the customer finished Checkout.
@@ -106,5 +108,12 @@ checkoutSessionsRouter.get('/:id', async (req, res) => {
     amountTotal: session.amount_total,
     currency: session.currency,
     subscriptionStatus: subscription?.status ?? null,
+    // Dates are Unix timestamps in seconds, as Stripe sends them; the browser formats them.
+    startDate: subscription?.start_date ?? null,
+    // When the current period ends, Stripe charges for the next one.
+    nextBillingDate: subscriptionItem?.current_period_end ?? null,
+    // The plan's price in the customer's currency, which is what each renewal charges
+    // (before any tax or discount, neither of which this demo uses).
+    renewalAmount: lineItem?.amount_subtotal ?? null,
   });
 });

@@ -158,10 +158,10 @@ describe('GET /api/checkout-sessions/:id', () => {
       status: 'complete',
       payment_status: 'paid',
       customer_details: { email: 'fan@example.com' },
-      line_items: { data: [{ description: 'Premium', price: { recurring: { interval: 'year' } } }] },
+      line_items: { data: [{ description: 'Premium', amount_subtotal: 19999, price: { recurring: { interval: 'year' } } }] },
       amount_total: 19999,
       currency: 'usd',
-      subscription: { status: 'active' },
+      subscription: { status: 'active', start_date: 1796385600, items: { data: [{ current_period_end: 1827921600 }] } },
     });
 
     const { status, body } = await api('/api/checkout-sessions/cs_test_123');
@@ -177,6 +177,9 @@ describe('GET /api/checkout-sessions/:id', () => {
       amountTotal: 19999,
       currency: 'usd',
       subscriptionStatus: 'active',
+      startDate: 1796385600,
+      nextBillingDate: 1827921600,
+      renewalAmount: 19999,
     });
   });
 });

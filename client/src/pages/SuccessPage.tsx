@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getCheckoutSession } from '../api';
-import { formatPrice } from '../format';
+import { formatDate, formatPrice } from '../format';
 import type { SessionSummary } from '../types';
 
 export default function SuccessPage() {
@@ -48,7 +48,7 @@ export default function SuccessPage() {
       title={paid ? 'Payment successful, welcome aboard!' : 'Subscription started. Payment processing.'}
       message={
         paid
-          ? 'Your subscription is active. Grab the snacks, kickoff is whenever you want.'
+          ? paidMessage(session)
           : "Your bank payment is on its way. It usually clears in a few business days, and we'll email you when it does."
       }
     >
@@ -68,6 +68,26 @@ export default function SuccessPage() {
       </dl>
     </ResultCard>
   );
+}
+
+/** How each Stripe billing interval reads in a sentence: "your Premium annual subscription". */
+const INTERVAL_ADJECTIVE: Record<string, string> = { day: 'daily', week: 'weekly', month: 'monthly', year: 'annual' };
+
+/**
+ * The welcome message after a successful payment, e.g.
+ * "Your Premium annual subscription is active as of December 4, 2026. Grab the snacks, kickoff is
+ *  whenever you want. Your next payment of $199.99 will be billed automatically on December 4, 2027."
+ * Every detail comes from Stripe. Any detail Stripe didn't send is left out of the sentence.
+ */
+function paidMessage(session: SessionSummary): string {
+  const plan = [session.planName, session.interval && INTERVAL_ADJECTIVE[session.interval]].filter(Boolean).join(' ');
+  const asOf = session.startDate !== null ? ` as of ${formatDate(session.startDate)}` : '';
+  let message = `Your ${plan ? `${plan} ` : ''}subscription is active${asOf}. Grab the snacks, kickoff is whenever you want.`;
+
+  if (session.nextBillingDate !== null && session.renewalAmount !== null && session.currency) {
+    message += ` Your next payment of ${formatPrice(session.renewalAmount, session.currency)} will be billed automatically on ${formatDate(session.nextBillingDate)}.`;
+  }
+  return message;
 }
 
 /** The centered card used for every outcome on this page. */
