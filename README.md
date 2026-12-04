@@ -147,7 +147,7 @@ Optional: the live demo above is all you need to try it. To run the code yoursel
 
 ```sh
 npm install
-cp .env.example .env    # then paste your sk_test_... key into .env
-npm run seed            # creates the plans in your Stripe account
-npm run dev             # then visit http://localhost:5173
+echo "STRIPE_SECRET_KEY=sk_test_..." > .env  # use your own test key
+npm run seed                                 # creates the plans in your Stripe account
+npm run dev                                  # then visit http://localhost:5173
 ```

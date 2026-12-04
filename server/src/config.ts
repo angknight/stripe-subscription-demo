@@ -12,7 +12,7 @@ dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)), qui
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Missing environment variable ${name}. Copy .env.example to .env and fill it in.`);
+    throw new Error(`Missing environment variable ${name}. Add it to a .env file in the project root, e.g. STRIPE_SECRET_KEY=sk_test_...`);
   }
   return value;
 }
