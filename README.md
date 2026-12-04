@@ -1,4 +1,4 @@
-# No Bench: sports streaming subscriptions with Stripe Checkout
+# No Bench: Sports Streaming Subscriptions with Stripe Checkout
 
 **Live demo: https://stripe-subscription-no-bench-demo.vercel.app**
 
@@ -10,7 +10,7 @@ success page that confirms with Stripe that the payment went through.
 > The demo runs in Stripe **test mode**: no real money moves and no real card is charged.
 > Use the test card numbers below, never a real card.
 
-## Try the live demo
+## Try the Live Demo
 
 1. Open https://stripe-subscription-no-bench-demo.vercel.app.
 2. Pick a **region** (this sets the currency and local payment methods), then **Monthly** or **Annual**.
@@ -18,7 +18,7 @@ success page that confirms with Stripe that the payment went through.
 4. Pay with one of the test details below. Any email works; use any future expiry date, any CVC and any postal code.
 5. You land back on the No Bench success page, which shows the plan, amount and subscription status.
 
-| Scenario | What to enter on Checkout | What you'll see |
+| Scenario | What to Enter on Checkout | What You'll See |
 |---|---|---|
 | Successful payment | Card `4242 4242 4242 4242` | Success page: "Payment successful" |
 | 3D Secure (bank verification) | Card `4000 0025 0000 3155` | A test authentication window; approve it, then the success page |
@@ -29,7 +29,7 @@ success page that confirms with Stripe that the payment went through.
 Which payment methods appear on Checkout depends on the region you picked and on your device and browser.
 For example, Apple Pay only shows in Safari on Apple devices with a card in Wallet.
 
-## How it works
+## How It Works
 
 ```
  React app (client/)                 Express API (server/)                     Stripe
@@ -65,14 +65,14 @@ Key design choices:
   only a short list of payment methods, which would remove most of the local methods below. This store
   is the merchant itself and chooses its own payment methods.
 
-## Payment methods, and why
+## Payment Methods, and Why
 
 Fans subscribe from everywhere, and they convert best with the method they already use.
 Checkout shows only methods that are **enabled on the Stripe account**, **valid for the currency and
 the customer's country**, and **support recurring payments**. So every Price has local
 currencies (`currency_options`), and the region picker charges in that currency.
 
-| Region · currency | Methods offered |
+| Region · Currency | Methods Offered |
 |---|---|
 | Everywhere | Cards (credit, debit, **prepaid**), Apple Pay, Google Pay, Link |
 | United States · USD | + ACH Direct Debit, PayPal, Cash App Pay, Amazon Pay |
@@ -88,7 +88,7 @@ What's deliberately left out:
 - **Carrier billing** isn't offered by Stripe.
 - **OXXO, Konbini, MobilePay and Canadian pre-authorized debit** aren't supported in Checkout's subscription mode.
 
-## Project layout
+## Project Layout
 
 ```
 api/index.ts                  Vercel entry: exports the Express app as a serverless function
@@ -119,7 +119,7 @@ client/                       React app, built with Vite
     components/               Logo, PlanCard, BillingToggle, RegionPicker
 ```
 
-## Automated tests
+## Automated Tests
 
 The tests need no Stripe account, API key or internet connection: they swap the Stripe client for a fake one.
 With Node.js 20+ installed:
@@ -140,17 +140,17 @@ They check that:
 
 Server tests are in `server/test/`; client tests sit next to the code they test.
 
-## Running your own copy (optional)
+## Running Your Own Copy (Optional)
 
 You don't need this to try the demo; the live link above is fully set up. These steps are for running the
 code yourself, locally or on your own Vercel project.
 
-### What's different in your copy
+### What's Different in Your Copy
 
 The code doesn't contain any Stripe account. It uses whichever account's secret key you give it, and the
 live demo's key is (of course) not in this repo. So your copy runs against **your own Stripe account**:
 
-| | Live demo | Your copy |
+| | Live Demo | Your Copy |
 |---|---|---|
 | Stripe account | The demo's own test account | Your Stripe account, via your own **test** secret key |
 | Plans and prices | Already created | Created in your account when you run `npm run seed` |
@@ -163,7 +163,7 @@ You don't need to change Managed Payments in your Dashboard: the code turns it o
 If Checkout refuses to open because your account has no business name, set one under
 **Settings → Business → Public details** in your Stripe Dashboard.
 
-### Run it locally
+### Run It Locally
 
 Prerequisites: Node.js 20+, the [Stripe CLI](https://docs.stripe.com/stripe-cli), and a Stripe account.
 
@@ -190,7 +190,7 @@ Prerequisites: Node.js 20+, the [Stripe CLI](https://docs.stripe.com/stripe-cli)
    npm run dev
    ```
 
-### Deploy your copy to Vercel (free)
+### Deploy Your Copy to Vercel (Free)
 
 1. Fork or push this repo to your own GitHub account.
 2. On https://vercel.com, choose **Add New → Project** and import the repo. Leave the build settings
@@ -205,7 +205,7 @@ Prerequisites: Node.js 20+, the [Stripe CLI](https://docs.stripe.com/stripe-cli)
    Then add its signing secret to Vercel as `STRIPE_WEBHOOK_SECRET` and redeploy (Vercel applies
    environment variable changes only to new deployments).
 
-## Next steps (not built yet)
+## Next Steps (Not Built Yet)
 
 - Customer Portal so subscribers can switch plans, update their card or cancel
 - User accounts + a database that stores each user's subscription (fed by the webhook)
