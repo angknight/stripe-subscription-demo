@@ -1,0 +1,120 @@
+/* All styles for the app. Plain CSS, no framework. Every color is a variable in :root below. */
+
+:root {
+  /* Floodlight palette: deep indigo night, electric lime, violet.
+     Every text/background pair meets WCAG AA (4.5:1 text, 3:1 large text and controls). */
+  --bg: #0b0d24;                    /* page background */
+  --header-bg: #080a1c;             /* header, a little darker than the page */
+  --glow-1: rgba(123, 108, 255, 0.30); /* violet light behind the top-left of the page */
+  --glow-2: rgba(200, 245, 60, 0.10); /* lime light behind the top-right */
+  --surface: #151838;               /* cards */
+  --surface-raised: #1f2350;        /* receipt box, code snippets */
+  --border: #2b3062;                /* decorative card edges and dividers */
+  --control-border: #7f85bd;        /* form controls: needs 3:1 against the background (WCAG 1.4.11) */
+  --text: #f2f3ff;                  /* main text */
+  --text-muted: #aeb2dc;            /* secondary text */
+  --accent: #c8f53c;                /* electric lime: buttons, checkmarks, links, badge */
+  --accent-hover: #d9fa75;          /* button hover */
+  --on-accent: #0b0d24;             /* text on lime and on the lime-to-violet gradient */
+  --accent-2: #8b7dff;              /* violet: selected toggle, gradients */
+  --on-accent-2: #0b0d24;           /* text on violet */
+
+  --radius: 14px;
+  /* Used for the ribbon, featured plan and success card. "in oklch" blends through vivid colors
+     instead of the muddy gray you get between opposite colors in plain RGB. */
+  --gradient: linear-gradient(in oklch 120deg, var(--accent), var(--accent-2));
+
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+code { background: var(--surface-raised); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+
+/* ---------- Layout ---------- */
+/* Two soft pools of colored light behind the page, so the background isn't a flat color. */
+.app {
+  min-height: 100vh; display: flex; flex-direction: column;
+  background:
+    radial-gradient(900px 520px at 12% -8%, var(--glow-1), transparent 70%),
+    radial-gradient(700px 480px at 95% 5%, var(--glow-2), transparent 70%),
+    var(--bg);
+}
+main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 48px; }
+
+.header { padding: 16px 32px; background: color-mix(in srgb, var(--header-bg) 85%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+.logo { text-decoration: none; }
+.logo-lockup { display: inline-flex; align-items: center; gap: 10px; }
+.logo-text { color: var(--text); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; text-transform: uppercase; font-style: italic; }
+.logo-highlight { color: var(--accent); }
+
+.footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+/* ---------- Pricing page ---------- */
+.hero { text-align: center; padding: 56px 0 32px; }
+/* Headline fades from the text color into the accent colors. Large text, so each color only needs 3:1. */
+.hero h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0 0 12px; letter-spacing: -0.03em;
+  background: linear-gradient(in oklch 100deg, var(--text) 35%, var(--accent) 70%, var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p { color: var(--text-muted); margin: 0; font-size: 1.1rem; }
+
+.controls { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+
+.billing-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--control-border); border-radius: 999px; padding: 4px; }
+.billing-toggle button { border: 0; background: transparent; color: var(--text-muted); padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+.billing-toggle button.active { background: var(--accent-2); color: var(--on-accent-2); }
+.badge { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+
+.region-picker { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; }
+.region-picker select { background: var(--surface); color: var(--text); border: 1px solid var(--control-border); border-radius: 10px; padding: 9px 12px; font: inherit; cursor: pointer; }
+
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 760px; margin: 0 auto; }
+
+.plan-card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
+/* Gradient border: the card's own background fills the padding box, the gradient shows through the transparent border. */
+.plan-card.featured {
+  border: 2px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--gradient) border-box;
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--accent-2) 55%, transparent);
+}
+.plan-ribbon { position: absolute; top: -12px; left: 28px; background: var(--gradient); color: var(--on-accent); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.plan-card h2 { margin: 0; font-size: 1.4rem; }
+.plan-description { color: var(--text-muted); margin: 4px 0 20px; }
+.plan-price { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; }
+.plan-period { font-size: 1rem; font-weight: 500; color: var(--text-muted); }
+.plan-subprice { color: var(--text-muted); font-size: 0.85rem; margin: 2px 0 20px; min-height: 1.3em; }
+.plan-features { list-style: none; padding: 0; margin: 0 0 28px; flex: 1; }
+.plan-features li { padding: 6px 0; }
+.plan-features li::before { content: '✓'; color: var(--accent); font-weight: 700; margin-right: 10px; }
+
+.subscribe-button { border: 0; border-radius: 10px; padding: 14px; font: inherit; font-weight: 700; cursor: pointer; background: var(--accent); color: var(--on-accent); transition: background 0.15s, transform 0.15s; }
+.subscribe-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+.plan-card.featured .subscribe-button:not(:disabled) { background: var(--gradient); }
+.plan-card.featured .subscribe-button:hover:not(:disabled) { filter: brightness(1.08); }
+.subscribe-button:disabled { opacity: 0.6; cursor: wait; }
+
+.payment-methods { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 32px; }
+
+.notice { max-width: 760px; margin: 0 auto 24px; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--accent-2) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent-2) 50%, transparent); }
+.notice.error { background: color-mix(in srgb, #e5484d 14%, var(--surface)); border-color: color-mix(in srgb, #e5484d 50%, transparent); }
+
+.loading { text-align: center; color: var(--text-muted); padding: 48px 0; }
+
+/* ---------- Success page ---------- */
+.result-card { position: relative; max-width: 520px; margin: 64px auto 0; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px 32px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.result-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--gradient); }
+.result-icon { font-size: 3rem; }
+.result-card h1 { font-size: 1.6rem; margin: 12px 0 8px; }
+.result-card p { color: var(--text-muted); margin: 0 0 24px; }
+
+.receipt { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; text-align: left; background: var(--surface-raised); border-radius: 10px; padding: 18px 20px; margin: 0 0 24px; }
+.receipt dt { color: var(--text-muted); }
+.receipt dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+.back-link { color: var(--accent); text-decoration: none; font-weight: 600; }
