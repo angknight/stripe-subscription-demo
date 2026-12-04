@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts", "../api"]
+  "include": ["src", "scripts", "test", "vitest.config.ts", "../api"]
 }
