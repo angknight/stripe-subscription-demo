@@ -204,9 +204,3 @@ Prerequisites: Node.js 20+, the [Stripe CLI](https://docs.stripe.com/stripe-cli)
    `customer.subscription.updated`, `customer.subscription.deleted`.
    Then add its signing secret to Vercel as `STRIPE_WEBHOOK_SECRET` and redeploy (Vercel applies
    environment variable changes only to new deployments).
-
-## Next Steps (Not Built Yet)
-
-- Customer Portal so subscribers can switch plans, update their card or cancel
-- User accounts + a database that stores each user's subscription (fed by the webhook)
-- Free trial, Adaptive Pricing for countries without local prices, embedded Checkout
