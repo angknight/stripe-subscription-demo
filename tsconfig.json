@@ -1,0 +1,5 @@
+{
+  // Only used by Vercel when it compiles api/index.ts. The real settings live in server/tsconfig.json.
+  "extends": "./server/tsconfig.json",
+  "include": ["api"]
+}
