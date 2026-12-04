@@ -1,0 +1,105 @@
+/**
+ * Checkout Sessions: the heart of the integration.
+ *
+ * POST /api/checkout-sessions       Create a Stripe-hosted Checkout page for the chosen plan.
+ * GET  /api/checkout-sessions/:id   Look up a finished session for the success page.
+ */
+import { Router } from 'express';
+import Stripe from 'stripe';
+import { config } from '../config.js';
+import { stripe } from '../stripe.js';
+import { ALL_LOOKUP_KEYS, isSupportedCurrency } from '../plans.js';
+
+export const checkoutSessionsRouter = Router();
+
+/**
+ * Create a Checkout Session.
+ * Body: { lookupKey: "premium_annual", currency?: "eur" }
+ * Returns: { url } (the React app sends the browser there)
+ */
+checkoutSessionsRouter.post('/', async (req, res) => {
+  const { lookupKey, currency } = req.body ?? {};
+
+  // Never trust the browser: only accept plans and currencies we actually sell.
+  if (!ALL_LOOKUP_KEYS.includes(lookupKey)) {
+    res.status(400).json({ error: 'Unknown plan.' });
+    return;
+  }
+  if (currency !== undefined && !isSupportedCurrency(currency)) {
+    res.status(400).json({ error: 'Unsupported currency.' });
+    return;
+  }
+
+  // Find the Stripe Price for this plan. The amount comes from Stripe, never from the browser.
+  const { data: prices } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true });
+  const price = prices[0];
+  if (!price) {
+    res.status(500).json({ error: 'Plan is not set up in Stripe. Run `npm run seed`.' });
+    return;
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    // "subscription" mode: Checkout creates the Customer and the Subscription,
+    // and charges the first invoice.
+    mode: 'subscription',
+    line_items: [{ price: price.id, quantity: 1 }],
+
+    // Charge in the currency the customer picked (must exist in the Price's currency_options).
+    // Local payment methods (SEPA, Bacs, BLIK, ...) only appear for their own currency.
+    // If no currency is given, Checkout picks one from the customer's location.
+    currency,
+
+    // We don't pass payment_method_types. Checkout shows every method that is
+    // enabled in the Dashboard AND fits this currency, the customer's country,
+    // and recurring payments (dynamic payment methods).
+
+    // Stripe replaces {CHECKOUT_SESSION_ID} with the real session ID when redirecting.
+    success_url: `${config.clientUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${config.clientUrl}/?canceled=true`,
+  });
+
+  res.json({ url: session.url });
+});
+
+/**
+ * Summarize a Checkout Session for the success page.
+ * We ask Stripe directly instead of trusting the URL, so the page can't be faked
+ * and doesn't depend on webhooks having arrived yet.
+ */
+checkoutSessionsRouter.get('/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!id.startsWith('cs_')) {
+    res.status(400).json({ error: 'Invalid session ID.' });
+    return;
+  }
+
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(id, {
+      expand: ['line_items', 'subscription'],
+    });
+  } catch (err) {
+    // A made-up or mistyped ID: say so clearly instead of a generic server error.
+    if (err instanceof Stripe.errors.StripeInvalidRequestError && err.code === 'resource_missing') {
+      res.status(404).json({ error: 'Checkout session not found.' });
+      return;
+    }
+    throw err; // anything else goes to the error handler in app.ts
+  }
+
+  const lineItem = session.line_items?.data[0];
+  const subscription = session.subscription as Stripe.Subscription | null; // expanded above
+
+  res.json({
+    // "complete" once the customer finished Checkout.
+    status: session.status,
+    // "paid" when the money is in. "unpaid" for bank debits that take a few days to clear.
+    paymentStatus: session.payment_status,
+    customerEmail: session.customer_details?.email ?? null,
+    planName: lineItem?.description ?? null,
+    interval: lineItem?.price?.recurring?.interval ?? null,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    subscriptionStatus: subscription?.status ?? null,
+  });
+});
