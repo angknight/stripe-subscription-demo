@@ -155,10 +155,11 @@ They check that:
 
 - the server rejects plans and currencies the store doesn't sell, and bad or unknown session IDs
 - a valid request creates a subscription Checkout Session with the right price, currency and return URLs
+- paying in BRL sets the Pix mandate to the plan's exact price and billing period
 - `/api/plans` turns Stripe Prices into an amount per currency
 - the success-page endpoint summarizes a paid session
 - the webhook rejects unsigned events and accepts correctly signed ones (using Stripe's real signature code)
-- prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`)
+- prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`), including the won, which has no cents (`₩12,900`)
 
 Server tests are in `server/test/`; client tests sit next to the code they test.
 

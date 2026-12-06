@@ -46,7 +46,7 @@ checkoutSessionsRouter.post('/', async (req, res) => {
     line_items: [{ price: price.id, quantity: 1 }],
 
     // Charge in the currency the customer picked (must exist in the Price's currency_options).
-    // Local payment methods (SEPA, Bacs, BLIK, ...) only appear for their own currency.
+    // Local payment methods (SEPA, BLIK, Pix, ...) only appear for their own currency.
     // If no currency is given, Checkout picks one from the customer's location.
     currency,
 
