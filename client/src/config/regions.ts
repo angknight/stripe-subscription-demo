@@ -18,7 +18,7 @@ export interface Region {
 
 export const REGIONS: Region[] = [
   { currency: 'usd', label: 'United States', flag: '🇺🇸', locale: 'en-US', localMethods: ['ACH Direct Debit', 'Cash App Pay', 'Amazon Pay', 'Klarna'] },
-  { currency: 'eur', label: 'Europe', flag: '🇪🇺', locale: 'de-DE', localMethods: ['SEPA Direct Debit', 'iDEAL', 'Bancontact'] },
+  { currency: 'eur', label: 'Europe', flag: '🇪🇺', locale: 'de-DE', localMethods: ['SEPA Direct Debit', 'iDEAL'] },
   { currency: 'pln', label: 'Poland', flag: '🇵🇱', locale: 'pl-PL', localMethods: ['BLIK'] },
   { currency: 'brl', label: 'Brazil', flag: '🇧🇷', locale: 'pt-BR', localMethods: ['Pix'] },
   { currency: 'krw', label: 'South Korea', flag: '🇰🇷', locale: 'ko-KR', localMethods: ['Korean cards', 'Kakao Pay', 'Naver Pay'] },

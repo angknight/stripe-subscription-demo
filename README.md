@@ -85,7 +85,7 @@ the Nordics) aren't listed: cards and wallets already cover them.
 |---|---|
 | Everywhere | Cards (credit, debit, **prepaid**), Apple Pay, Google Pay, Link |
 | United States · USD | + ACH Direct Debit, Cash App Pay, Amazon Pay, Klarna |
-| Europe · EUR | + SEPA Direct Debit, iDEAL, Bancontact |
+| Europe · EUR | + SEPA Direct Debit, iDEAL |
 | Poland · PLN | + BLIK |
 | Brazil · BRL | + Pix (renews automatically through a Pix Automático mandate) |
 | South Korea · KRW | + Korean cards, Kakao Pay, Naver Pay |
@@ -95,7 +95,7 @@ so the server sets it to the plan's exact BRL price and billing period.
 
 Some of these methods are off by default. In the Dashboard's
 [payment methods settings](https://dashboard.stripe.com/test/settings/payment_methods), turn on
-**ACH Direct Debit**, **SEPA Direct Debit** (iDEAL and Bancontact renew through SEPA), **iDEAL** and
+**ACH Direct Debit**, **SEPA Direct Debit** (iDEAL renews through SEPA), **iDEAL** and
 **South Korean cards**, and enable **recurring payments** for **BLIK** and **Pix**.
 
 What's deliberately left out:
@@ -103,6 +103,9 @@ What's deliberately left out:
 - **PayPal, Revolut Pay, TWINT, Bacs, BECS and Boleto** need a business registered in Europe, the UK,
   Australia or Brazil. A Stripe account registered there would unlock them.
 - **UPI (India)** supports subscriptions for US businesses, but isn't available on this account yet.
+- **Stablecoins (USD)** work in Checkout for US businesses, but subscriptions with them are in private
+  preview: Stripe has to grant access first. Once granted, they'd appear in USD with no code change.
+- **Bancontact** is turned on, but Checkout didn't offer it for these subscriptions in testing.
 - **OXXO, Konbini, MobilePay, PAYCO, Samsung Pay and Canadian pre-authorized debit** aren't
   supported for subscriptions in Checkout.
 - **Carrier billing** isn't offered by Stripe.
