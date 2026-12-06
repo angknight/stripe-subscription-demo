@@ -62,7 +62,7 @@ plansRouter.get('/', async (_req, res) => {
   res.json(plans);
 });
 
-/** Turns a Price into { usd: 999, eur: 999, gbp: 899, ... } using its default currency plus currency_options. */
+/** Turns a Price into { usd: 999, eur: 999, krw: 12900, ... } using its default currency plus currency_options. */
 function amountsByCurrency(price: Stripe.Price): Record<string, number> {
   const amounts: Record<string, number> = {};
   if (price.unit_amount !== null) amounts[price.currency] = price.unit_amount;

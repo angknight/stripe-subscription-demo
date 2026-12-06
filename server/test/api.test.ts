@@ -113,7 +113,7 @@ describe('POST /api/checkout-sessions', () => {
 
     expect(status).toBe(200);
     expect(body).toEqual({ url: 'https://checkout.stripe.com/c/pay/cs_test_123' });
-    expect(fakeStripe.prices.list).toHaveBeenCalledWith({ lookup_keys: ['premium_annual'], active: true });
+    expect(fakeStripe.prices.list).toHaveBeenCalledWith({ lookup_keys: ['premium_annual'], active: true, expand: ['data.currency_options'] });
     expect(fakeStripe.checkout.sessions.create).toHaveBeenCalledWith({
       mode: 'subscription',
       line_items: [{ price: 'price_premium_annual', quantity: 1 }],
@@ -122,6 +122,25 @@ describe('POST /api/checkout-sessions', () => {
       success_url: 'http://localhost:5173/success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'http://localhost:5173/?canceled=true',
     });
+  });
+
+  it('sets up a Pix mandate for the exact plan price and period when paying in BRL', async () => {
+    fakeStripe.prices.list.mockResolvedValue({
+      data: [{ id: 'price_premium_annual', recurring: { interval: 'year' }, currency_options: { brl: { unit_amount: 99900 } } }],
+    });
+    fakeStripe.checkout.sessions.create.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_456' });
+
+    const { status } = await api('/api/checkout-sessions', { method: 'POST', json: { lookupKey: 'premium_annual', currency: 'brl' } });
+
+    expect(status).toBe(200);
+    expect(fakeStripe.checkout.sessions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: 'brl',
+        payment_method_options: {
+          pix: { mandate_options: { amount: 99900, payment_schedule: 'yearly' } },
+        },
+      }),
+    );
   });
 
   it('explains how to fix it when the plan is missing from Stripe', async () => {

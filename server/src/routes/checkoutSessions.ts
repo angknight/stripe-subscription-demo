@@ -31,7 +31,8 @@ checkoutSessionsRouter.post('/', async (req, res) => {
   }
 
   // Find the Stripe Price for this plan. The amount comes from Stripe, never from the browser.
-  const { data: prices } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true });
+  // currency_options holds the amount in each currency (the Pix setup below needs the BRL one).
+  const { data: prices } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, expand: ['data.currency_options'] });
   const price = prices[0];
   if (!price) {
     res.status(500).json({ error: 'Plan is not set up in Stripe. Run `npm run seed`.' });
@@ -58,6 +59,11 @@ checkoutSessionsRouter.post('/', async (req, res) => {
     // so we turn it off: this demo is the merchant and chooses its own payment methods.
     managed_payments: { enabled: false },
 
+    // Pix (Brazil) renews through a "Pix Automático" mandate: the customer approves the
+    // amount and schedule in their bank app once. Its defaults (up to R$400, monthly) don't fit
+    // the annual plans, so we set the mandate to this plan's exact price and billing period.
+    ...(currency === 'brl' && { payment_method_options: { pix: { mandate_options: pixMandateOptions(price) } } }),
+
     // Stripe replaces {CHECKOUT_SESSION_ID} with the real session ID when redirecting.
     success_url: `${config.clientUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${config.clientUrl}/?canceled=true`,
@@ -65,6 +71,14 @@ checkoutSessionsRouter.post('/', async (req, res) => {
 
   res.json({ url: session.url });
 });
+
+/** The Pix Automático mandate for a Price: its exact BRL amount, charged monthly or yearly. */
+function pixMandateOptions(price: Stripe.Price): Stripe.Checkout.SessionCreateParams.PaymentMethodOptions.Pix.MandateOptions {
+  return {
+    amount: price.currency_options?.brl?.unit_amount ?? undefined,
+    payment_schedule: price.recurring?.interval === 'year' ? 'yearly' : 'monthly',
+  };
+}
 
 /**
  * Summarize a Checkout Session for the success page.

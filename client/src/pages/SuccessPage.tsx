@@ -32,7 +32,7 @@ export default function SuccessPage() {
 
   const complete = session.status === 'complete';
   const paid = complete && session.paymentStatus === 'paid';
-  // Bank debits (SEPA, ACH, Bacs...) take a few days to clear: Checkout is complete but not yet paid.
+  // Bank debits (SEPA, ACH...) take a few days to clear: Checkout is complete but not yet paid.
   const processing = complete && session.paymentStatus === 'unpaid';
 
   if (!paid && !processing) {

@@ -5,11 +5,16 @@
  * Products and Prices in Stripe. At runtime the app looks Prices up by their
  * `lookup_key` (for example "premium_annual"), so no Stripe price IDs are hard-coded anywhere.
  *
- * Amounts are in the currency's smallest unit (cents, pence, centavos...): 999 = 9.99.
+ * Amounts are in the currency's smallest unit, the way Stripe expects them: 999 = $9.99.
+ * The Korean won has no smaller unit, so KRW amounts are whole won: 12900 = ₩12,900.
  */
 
-/** Currencies we price in. Each one unlocks that region's local payment methods in Checkout. */
-export const SUPPORTED_CURRENCIES = ['usd', 'eur', 'gbp', 'aud', 'chf', 'pln', 'brl'] as const;
+/**
+ * Currencies we price in. Each one unlocks that region's local payment methods in Checkout.
+ * A region is only listed if it has a local method that works for Checkout subscriptions AND
+ * for a US-registered Stripe account (see "Payment Methods, and Why" in the README).
+ */
+export const SUPPORTED_CURRENCIES = ['usd', 'eur', 'pln', 'brl', 'krw'] as const;
 export type Currency = (typeof SUPPORTED_CURRENCIES)[number];
 
 /** The first currency is the Price's default; the rest become its `currency_options`. */
@@ -42,8 +47,8 @@ export const CATALOG: CatalogPlan[] = [
     description: 'Every live match, every sport, in HD.',
     features: ['All live events worldwide', 'Full HD streaming', '1 screen at a time', 'Match replays for 7 days'],
     prices: {
-      monthly: { usd: 999, eur: 999, gbp: 899, aud: 1499, chf: 990, pln: 3999, brl: 4990 },
-      annual: { usd: 9999, eur: 9999, gbp: 8999, aud: 14999, chf: 9900, pln: 39999, brl: 49900 },
+      monthly: { usd: 999, eur: 999, pln: 3999, brl: 4990, krw: 12900 },
+      annual: { usd: 9999, eur: 9999, pln: 39999, brl: 49900, krw: 129000 },
     },
   },
   {
@@ -52,8 +57,8 @@ export const CATALOG: CatalogPlan[] = [
     description: 'The full stadium experience, on every screen.',
     features: ['All live events worldwide', '4K Ultra HD streaming', '4 screens at a time', 'Unlimited match replays', 'Multiview: watch 4 games at once'],
     prices: {
-      monthly: { usd: 1999, eur: 1999, gbp: 1799, aud: 2999, chf: 1990, pln: 7999, brl: 9990 },
-      annual: { usd: 19999, eur: 19999, gbp: 17999, aud: 29999, chf: 19900, pln: 79999, brl: 99900 },
+      monthly: { usd: 1999, eur: 1999, pln: 7999, brl: 9990, krw: 25900 },
+      annual: { usd: 19999, eur: 19999, pln: 79999, brl: 99900, krw: 259000 },
     },
   },
 ];

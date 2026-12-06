@@ -1,4 +1,4 @@
-/** Tests for formatPrice (amounts arrive in the smallest currency unit: cents, pence...) and formatDate. */
+/** Tests for formatPrice (amounts arrive in the smallest currency unit: cents, or whole won) and formatDate. */
 import { describe, expect, it } from 'vitest';
 import { formatDate, formatPrice } from './format';
 
@@ -12,8 +12,12 @@ describe('formatPrice', () => {
 
   it("uses the region's own conventions", () => {
     expect(format(999, 'eur', 'de-DE')).toBe('9,99 €');
-    expect(format(899, 'gbp', 'en-GB')).toBe('£8.99');
+    expect(format(3999, 'pln', 'pl-PL')).toBe('39,99 zł');
     expect(format(4990, 'brl', 'pt-BR')).toBe('R$ 49,90');
+  });
+
+  it('handles currencies without cents, like the Korean won', () => {
+    expect(format(12900, 'krw', 'ko-KR')).toBe('₩12,900');
   });
 
   it('accepts lowercase currency codes, as Stripe returns them', () => {

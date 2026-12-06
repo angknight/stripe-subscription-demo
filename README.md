@@ -68,25 +68,44 @@ Key design choices:
 ## Payment Methods, and Why
 
 Fans subscribe from everywhere, and they convert best with the method they already use.
-Checkout shows only methods that are **enabled on the Stripe account**, **valid for the currency and
-the customer's country**, and **support recurring payments**. So every Price has local
-currencies (`currency_options`), and the region picker charges in that currency.
+The demo uses Stripe's **dynamic payment methods**: the code never lists payment methods
+(no `payment_method_types`). Checkout shows a method only if it is:
+
+1. **turned on in the Stripe Dashboard**,
+2. **available to the business's country** (this demo's Stripe account is registered in the **US**),
+3. **valid for the currency and the customer's country**, and
+4. **supported for subscriptions in Checkout.**
+
+Every Price has local currencies (`currency_options`), and the region picker charges in that
+currency. **A region is listed only if it has at least one local payment method that passes all four
+checks.** Regions where a US account could only add Klarna (UK, Australia, Switzerland, Canada,
+the Nordics) aren't listed: cards and wallets already cover them.
 
 | Region · Currency | Methods Offered |
 |---|---|
 | Everywhere | Cards (credit, debit, **prepaid**), Apple Pay, Google Pay, Link |
-| United States · USD | + ACH Direct Debit, PayPal, Cash App Pay, Amazon Pay |
-| Europe · EUR | + SEPA Direct Debit, iDEAL, PayPal, Klarna, Revolut Pay |
-| United Kingdom · GBP | + Bacs Direct Debit, PayPal, Revolut Pay, Klarna |
-| Australia · AUD | + BECS Direct Debit, PayPal, Klarna |
-| Switzerland · CHF | + TWINT |
+| United States · USD | + ACH Direct Debit, Cash App Pay, Amazon Pay, Klarna |
+| Europe · EUR | + SEPA Direct Debit, iDEAL, Bancontact |
 | Poland · PLN | + BLIK |
-| Brazil · BRL | + Boleto |
+| Brazil · BRL | + Pix (renews automatically through a Pix Automático mandate) |
+| South Korea · KRW | + Korean cards, Kakao Pay, Naver Pay |
+
+Pix needs one extra setting: the customer approves a mandate (amount and schedule) in their bank app,
+so the server sets it to the plan's exact BRL price and billing period.
+
+Some of these methods are off by default. In the Dashboard's
+[payment methods settings](https://dashboard.stripe.com/test/settings/payment_methods), turn on
+**ACH Direct Debit**, **SEPA Direct Debit** (iDEAL and Bancontact renew through SEPA), **iDEAL** and
+**South Korean cards**, and enable **recurring payments** for **BLIK** and **Pix**.
 
 What's deliberately left out:
 
+- **PayPal, Revolut Pay, TWINT, Bacs, BECS and Boleto** need a business registered in Europe, the UK,
+  Australia or Brazil. A Stripe account registered there would unlock them.
+- **UPI (India)** supports subscriptions for US businesses, but isn't available on this account yet.
+- **OXXO, Konbini, MobilePay, PAYCO, Samsung Pay and Canadian pre-authorized debit** aren't
+  supported for subscriptions in Checkout.
 - **Carrier billing** isn't offered by Stripe.
-- **OXXO, Konbini, MobilePay and Canadian pre-authorized debit** aren't supported in Checkout's subscription mode.
 
 ## Project Layout
 

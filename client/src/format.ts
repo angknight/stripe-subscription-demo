@@ -1,9 +1,12 @@
 /**
  * Formats an amount in the smallest currency unit, e.g. formatPrice(999, 'eur', 'de-DE') → "9,99 €".
- * (Every currency we sell has 2 decimal places, so dividing by 100 is safe.)
+ * Most currencies have cents (999 = 9.99), but some, like the Korean won, have none (12900 = ₩12,900).
+ * Intl knows how many decimals each currency has, which for every currency we sell matches Stripe.
  */
 export function formatPrice(amount: number, currency: string, locale?: string): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100);
+  const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase() });
+  const decimals = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+  return formatter.format(amount / 10 ** decimals);
 }
 
 /**
