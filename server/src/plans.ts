@@ -47,8 +47,8 @@ export const CATALOG: CatalogPlan[] = [
     description: 'Every live match, every sport, in HD.',
     features: ['All live events worldwide', 'Full HD streaming', '1 screen at a time', 'Match replays for 7 days'],
     prices: {
-      monthly: { usd: 999, eur: 999, pln: 3999, brl: 4990, krw: 12900 },
-      annual: { usd: 9999, eur: 9999, pln: 39999, brl: 49900, krw: 129000 },
+      monthly: { usd: 1299, eur: 1299, pln: 5199, brl: 6490, krw: 16900 },
+      annual: { usd: 12999, eur: 12999, pln: 51999, brl: 64900, krw: 169000 },
     },
   },
   {
@@ -57,8 +57,8 @@ export const CATALOG: CatalogPlan[] = [
     description: 'The full stadium experience, on every screen.',
     features: ['All live events worldwide', '4K Ultra HD streaming', '4 screens at a time', 'Unlimited match replays', 'Multiview: watch 4 games at once'],
     prices: {
-      monthly: { usd: 1999, eur: 1999, pln: 7999, brl: 9990, krw: 25900 },
-      annual: { usd: 19999, eur: 19999, pln: 79999, brl: 99900, krw: 259000 },
+      monthly: { usd: 2199, eur: 2199, pln: 8799, brl: 10990, krw: 28900 },
+      annual: { usd: 21999, eur: 21999, pln: 87999, brl: 109900, krw: 289000 },
     },
   },
 ];
