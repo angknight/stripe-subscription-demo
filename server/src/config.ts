@@ -30,11 +30,23 @@ function getClientUrl(): string {
   return 'http://localhost:5173';
 }
 
+/**
+ * The public site Stripe loads our images from (Checkout icon, product pictures). Stripe's servers
+ * can't reach localhost, so local runs (and the seed script) use the live demo's copies.
+ * The images themselves are in client/public/brand/.
+ */
+const LIVE_DEMO_URL = 'https://stripe-subscription-no-bench-demo.vercel.app';
+function getAssetBaseUrl(): string {
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return LIVE_DEMO_URL;
+}
+
 export const config = {
   stripeSecretKey: requireEnv('STRIPE_SECRET_KEY'),
   // Optional at startup so the app runs before you've set up webhooks.
   // The webhook route refuses events until it's set.
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   clientUrl: getClientUrl(),
+  assetBaseUrl: getAssetBaseUrl(),
   port: Number(process.env.PORT ?? 4242),
 };

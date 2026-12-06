@@ -13,6 +13,20 @@ import { ALL_LOOKUP_KEYS, isSupportedCurrency } from '../plans.js';
 export const checkoutSessionsRouter = Router();
 
 /**
+ * Makes Stripe's hosted Checkout page look like No Bench instead of Stripe's plain default.
+ * Set per session in code (rather than in the Dashboard) so it lives in the repo with the rest of
+ * the design. The colors and font match client/src/index.css.
+ */
+export const CHECKOUT_BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = {
+  display_name: 'No Bench', // replaces the Stripe account name at the top of the page
+  icon: { type: 'url', url: `${config.assetBaseUrl}/brand/icon.png` },
+  background_color: '#0b0d24', // --bg: dark navy
+  button_color: '#c8f53c', // --accent: electric lime
+  font_family: 'inter',
+  border_style: 'rounded',
+};
+
+/**
  * Create a Checkout Session.
  * Body: { lookupKey: "premium_annual", currency?: "eur" }
  * Returns: { url } (the React app sends the browser there)
@@ -58,6 +72,8 @@ checkoutSessionsRouter.post('/', async (req, res) => {
     // It requires a tax code on every product and decides which payment methods are allowed,
     // so we turn it off: this demo is the merchant and chooses its own payment methods.
     managed_payments: { enabled: false },
+
+    branding_settings: CHECKOUT_BRANDING,
 
     // Pix (Brazil) renews through a "Pix Automático" mandate: the customer approves the
     // amount and schedule in their bank app once. Its defaults (up to R$400, monthly) don't fit
