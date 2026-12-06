@@ -110,14 +110,34 @@ What's deliberately left out:
   supported for subscriptions in Checkout.
 - **Carrier billing** isn't offered by Stripe.
 
+## Changing Prices
+
+Stripe Prices can't be edited, so a price change takes two steps:
+
+1. **New customers:** change the amounts in `server/src/plans.ts` and run `npm run seed`. The seed
+   creates a new Price, moves the lookup key to it and archives the old one. The pricing page and
+   Checkout find Prices by lookup key, so they use the new amount straight away.
+2. **Existing subscribers** stay on the Price they signed up with until they're moved. Run
+   `npm run migrate-prices` to preview the changes, then `npm run migrate-prices -- --apply` to make them.
+
+The migration uses `proration_behavior: 'none'`: nobody is charged or credited when it runs. Each
+subscriber finishes the period they've paid for at the old amount, and their next renewal uses the new
+Price. The script skips subscriptions that won't renew, are set to cancel, are managed by a subscription
+schedule, or are in a currency the new Price doesn't offer. Running it again only moves what's left.
+
+With real customers, a price increase also needs notice: email subscribers before their first renewal
+at the new amount (Stripe's `invoice.upcoming` webhook event is a good trigger).
+
 ## Project Layout
 
 ```
 api/index.ts                  Vercel entry: exports the Express app as a serverless function
 server/
   scripts/seed.ts             Creates the Products and Prices in Stripe (npm run seed)
+  scripts/migrate-prices.ts   Moves existing subscriptions to the current Prices (npm run migrate-prices)
   src/
     plans.ts                  The catalog: plans, intervals, currencies, amounts
+    priceMigration.ts         Decides which subscriptions migrate-prices moves
     config.ts                 Environment variables (the only place that reads process.env)
     stripe.ts                 The shared Stripe client
     app.ts                    Express app: middleware + routes
@@ -126,6 +146,7 @@ server/
     routes/checkoutSessions.ts POST /api/checkout-sessions, GET /api/checkout-sessions/:id
     routes/webhook.ts         POST /api/webhook
   test/api.test.ts            API tests (Stripe is faked)
+  test/priceMigration.test.ts Tests for priceMigration.ts
 client/                       React app, built with Vite
   src/
     App.tsx                   Layout + routes (/ and /success)
@@ -158,6 +179,8 @@ They check that:
 - paying in BRL sets the Pix mandate to the plan's exact price and billing period
 - `/api/plans` turns Stripe Prices into an amount per currency
 - the success-page endpoint summarizes a paid session
+- a price migration moves each subscription to the current price for its plan and billing period, and
+  skips ones already up to date, ending, schedule-managed, or in a currency the new price doesn't offer
 - the webhook rejects unsigned events and accepts correctly signed ones (using Stripe's real signature code)
 - prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`), including the won, which has no cents (`₩12,900`)
 

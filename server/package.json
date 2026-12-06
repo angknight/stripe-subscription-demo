@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "seed": "tsx scripts/seed.ts",
+    "migrate-prices": "tsx scripts/migrate-prices.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
