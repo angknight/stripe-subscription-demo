@@ -88,7 +88,7 @@ the Nordics) aren't listed: cards and wallets already cover them.
 |---|---|
 | Everywhere | Cards (credit, debit, **prepaid**), Apple Pay, Google Pay, Link |
 | United States · USD | + ACH Direct Debit, Cash App Pay, Amazon Pay, Klarna |
-| Europe · EUR | + SEPA Direct Debit, iDEAL |
+| Europe · EUR | + SEPA Direct Debit, iDEAL, Satispay |
 | Poland · PLN | + BLIK |
 | Brazil · BRL | + Pix (renews automatically through a Pix Automático mandate) |
 | South Korea · KRW | + Korean cards, Kakao Pay, Naver Pay |
