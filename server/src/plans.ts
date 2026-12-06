@@ -36,8 +36,6 @@ export interface CatalogPlan {
   description: string;
   /** Shown as bullet points on the pricing card (stored on the Stripe Product as marketing_features). */
   features: string[];
-  /** Picture shown next to the plan on Checkout. A path under client/public/, made into a full URL by the seed. */
-  image: string;
   /** Price per billing interval, per currency. Annual is roughly "2 months free". */
   prices: Record<BillingInterval, Record<Currency, number>>;
 }
@@ -48,7 +46,6 @@ export const CATALOG: CatalogPlan[] = [
     name: 'Standard',
     description: 'Every live match, every sport, in HD.',
     features: ['All live events worldwide', 'Full HD streaming', '1 screen at a time', 'Match replays for 7 days'],
-    image: '/brand/standard.png',
     prices: {
       monthly: { usd: 1299, eur: 1299, pln: 5199, brl: 6490, krw: 16900 },
       annual: { usd: 12999, eur: 12999, pln: 51999, brl: 64900, krw: 169000 },
@@ -59,7 +56,6 @@ export const CATALOG: CatalogPlan[] = [
     name: 'Premium',
     description: 'The full stadium experience, on every screen.',
     features: ['All live events worldwide', '4K Ultra HD streaming', '4 screens at a time', 'Unlimited match replays', 'Multiview: watch 4 games at once'],
-    image: '/brand/premium.png',
     prices: {
       monthly: { usd: 2199, eur: 2199, pln: 8799, brl: 10990, krw: 28900 },
       annual: { usd: 21999, eur: 21999, pln: 87999, brl: 109900, krw: 289000 },

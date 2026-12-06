@@ -58,9 +58,9 @@ Key design choices:
   Stripe IDs are hard-coded. The catalog is defined once in `server/src/plans.ts`.
 - **The server decides the price.** The browser only sends a plan key and currency; the server
   validates both, and the amount always comes from Stripe.
-- **Checkout is branded in code.** Each session sends `branding_settings` (name, icon, navy background,
-  lime button, Inter font) so Stripe's hosted page matches the site, and each plan has a product image.
-  The images are in `client/public/brand/`; Stripe loads them from the live site, since it can't reach localhost.
+- **Checkout is branded in code.** Each session sends `branding_settings` (name, icon, a light violet
+  summary side, navy button, Inter font) so Stripe's hosted page matches the site. The icon is in
+  `client/public/brand/`; Stripe loads it from the live site, since it can't reach localhost.
 - **The success page asks Stripe**, not the URL, whether the session is paid. It doesn't depend on webhooks.
 - **Webhooks are verified and logged.** That's the place to save subscriptions to a database later.
 - **Managed Payments is turned off on every session.** Some Stripe accounts now enable Managed Payments
@@ -151,7 +151,7 @@ server/
   test/api.test.ts            API tests (Stripe is faked)
   test/priceMigration.test.ts Tests for priceMigration.ts
 client/                       React app, built with Vite
-  public/brand/               Checkout icon and plan images (Stripe loads them from the live site)
+  public/brand/               Checkout icon (Stripe loads it from the live site)
   src/
     App.tsx                   Layout + routes (/ and /success)
     api.ts                    All calls to our API

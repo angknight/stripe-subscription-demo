@@ -31,9 +31,8 @@ function getClientUrl(): string {
 }
 
 /**
- * The public site Stripe loads our images from (Checkout icon, product pictures). Stripe's servers
- * can't reach localhost, so local runs (and the seed script) use the live demo's copies.
- * The images themselves are in client/public/brand/.
+ * The public site Stripe loads the Checkout icon from (client/public/brand/icon.png).
+ * Stripe's servers can't reach localhost, so local runs use the live demo's copy.
  */
 const LIVE_DEMO_URL = 'https://stripe-subscription-no-bench-demo.vercel.app';
 function getAssetBaseUrl(): string {

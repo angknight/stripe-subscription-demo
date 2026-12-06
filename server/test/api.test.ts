@@ -119,7 +119,7 @@ describe('POST /api/checkout-sessions', () => {
       line_items: [{ price: 'price_premium_annual', quantity: 1 }],
       currency: 'eur',
       managed_payments: { enabled: false },
-      branding_settings: expect.objectContaining({ display_name: 'No Bench', background_color: '#0b0d24', button_color: '#c8f53c' }),
+      branding_settings: expect.objectContaining({ display_name: 'No Bench', background_color: '#f4f3ff', button_color: '#0b0d24' }),
       success_url: 'http://localhost:5173/success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'http://localhost:5173/?canceled=true',
     });

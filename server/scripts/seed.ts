@@ -1,6 +1,5 @@
 /**
  * Creates the Products and Prices from server/src/plans.ts in your Stripe account.
- * Product images are loaded from the live demo site (see assetBaseUrl in src/config.ts).
  *
  * Run it with:  npm run seed
  *
@@ -36,7 +35,6 @@ async function upsertProduct(plan: CatalogPlan) {
     name: plan.name,
     description: plan.description,
     marketing_features: plan.features.map((name) => ({ name })),
-    images: [config.assetBaseUrl + plan.image],
   };
 
   try {
