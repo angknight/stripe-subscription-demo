@@ -16,6 +16,8 @@ export interface ItemChange {
   itemId: string;
   fromPriceId: string;
   toPrice: Stripe.Price;
+  /** Sent with the update: Stripe resets the quantity to 1 when a price changes unless you pass it. */
+  quantity: number;
 }
 
 export interface PlannedChange {
@@ -80,7 +82,7 @@ export function planMigration(subscriptions: Stripe.Subscription[], currentPrice
         break;
       }
       if (current.id !== item.price.id) {
-        items.push({ itemId: item.id, fromPriceId: item.price.id, toPrice: current });
+        items.push({ itemId: item.id, fromPriceId: item.price.id, toPrice: current, quantity: item.quantity ?? 1 });
       }
     }
 

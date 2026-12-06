@@ -25,7 +25,7 @@ function subscription(id: string, itemPrice: Stripe.Price, overrides: Partial<St
     currency: 'usd',
     cancel_at_period_end: false,
     schedule: null,
-    items: { data: [{ id: `si_${id}`, price: itemPrice }] },
+    items: { data: [{ id: `si_${id}`, price: itemPrice, quantity: 1 }] },
     ...overrides,
   } as unknown as Stripe.Subscription;
 }
@@ -46,6 +46,12 @@ describe('planMigration', () => {
       ['sub_a', 'price_new_annual'],
     ]);
     expect(plan.changes[0].items[0]).toMatchObject({ itemId: 'si_sub_m', fromPriceId: 'price_old_monthly' });
+  });
+
+  it('keeps the quantity, which Stripe would otherwise reset to 1', () => {
+    const sub = subscription('sub_seats', oldMonthly);
+    sub.items.data[0].quantity = 3;
+    expect(planMigration([sub], current).changes[0].items[0].quantity).toBe(3);
   });
 
   it('leaves subscriptions already on the current price alone', () => {

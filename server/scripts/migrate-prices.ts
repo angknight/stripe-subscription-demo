@@ -49,7 +49,7 @@ async function main() {
 
     if (apply) {
       await stripe.subscriptions.update(subscription.id, {
-        items: items.map((item) => ({ id: item.itemId, price: item.toPrice.id })),
+        items: items.map((item) => ({ id: item.itemId, price: item.toPrice.id, quantity: item.quantity })),
         proration_behavior: 'none', // no charge or credit now; the change starts at the next renewal
       });
       console.log('  moved');
