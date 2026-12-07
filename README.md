@@ -27,7 +27,7 @@ success page that confirms with Stripe that the payment went through.
 | Cancel | Click the back arrow at the top of Checkout | Back on the pricing page with a "Checkout canceled" message |
 
 Which payment methods appear on Checkout depends on the region you picked and on your device and browser.
-For example, Apple Pay only shows in Safari on Apple devices with a card in Wallet.
+Wallets in particular vary: Stripe shows Apple Pay, Google Pay and Link only where your browser and device can use them.
 
 ### Test Approval Screens
 
@@ -86,6 +86,9 @@ Key design choices:
   `client/public/brand/`; Stripe loads it from the live site, since it can't reach localhost.
 - **The success page asks Stripe**, not the URL, whether the session is paid. It doesn't depend on webhooks.
 - **Webhooks are verified and logged.** That's the place to save subscriptions to a database later.
+- **The site works with a keyboard and screen readers.** Every control has a visible focus ring, the
+  Monthly/Annual switch uses the arrow keys like standard radio buttons, messages are announced when they
+  appear, and colors meet WCAG AA contrast.
 - **Managed Payments is turned off on every session.** Some Stripe accounts now enable Managed Payments
   (Stripe as the merchant of record) by default. It requires a tax code on every product and supports
   only a short list of payment methods, which would remove most of the local methods below. This store
@@ -173,6 +176,7 @@ server/
     routes/webhook.ts         POST /api/webhook
   test/api.test.ts            API tests (Stripe is faked)
   test/priceMigration.test.ts Tests for priceMigration.ts
+  test/helpers.ts             Shared test helpers
 client/                       React app, built with Vite
   public/brand/               Checkout icon (Stripe loads it from the live site)
   src/
@@ -209,7 +213,8 @@ They check that:
 - a price migration moves each subscription to the current price for its plan and billing period, and
   skips ones already up to date, ending, schedule-managed, or in a currency the new price doesn't offer
 - the webhook rejects unsigned events and accepts correctly signed ones (using Stripe's real signature code)
-- prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`), including the won, which has no cents (`₩12,900`)
+- prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`), including the won, which has no cents (`₩12,900`),
+  and dates are written the local way (`December 4, 2026`, `4. Dezember 2026`)
 
 Server tests are in `server/test/`; client tests sit next to the code they test.
 
