@@ -49,8 +49,17 @@ export default function PricingPage() {
         <p>Football, basketball, cricket, F1, tennis and more. One subscription, every match.</p>
       </section>
 
-      {canceled && <div className="notice">Checkout canceled. You haven't been charged. Pick a plan whenever you're ready.</div>}
-      {error && <div className="notice error">{error}</div>}
+      {/* role="status" / role="alert" make screen readers read these messages out when they appear */}
+      {canceled && (
+        <div className="notice" role="status">
+          Checkout canceled. You haven't been charged. Pick a plan whenever you're ready.
+        </div>
+      )}
+      {error && (
+        <div className="notice error" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="controls">
         <BillingToggle value={billingInterval} onChange={setBillingInterval} />
@@ -58,7 +67,7 @@ export default function PricingPage() {
       </div>
 
       {plans.length === 0 && !error ? (
-        <p className="loading">Loading plans…</p>
+        <p className="loading" role="status">Loading plans…</p>
       ) : (
         <div className="plan-grid">
           {plans.map((plan) => (

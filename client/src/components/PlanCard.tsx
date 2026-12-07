@@ -16,6 +16,9 @@ export default function PlanCard({ plan, interval, region, featured, loading, on
   const price = plan.prices[interval];
   const amount = price.amounts[region.currency];
   const monthlyEquivalent = interval === 'annual' && amount !== undefined ? Math.round(amount / 12) : null;
+  // aria-disabled (not the disabled attribute) keeps the button focusable while it redirects,
+  // so keyboard users don't lose their place if the request fails.
+  const unavailable = loading || amount === undefined;
 
   return (
     <div className={`plan-card ${featured ? 'featured' : ''}`}>
@@ -24,7 +27,14 @@ export default function PlanCard({ plan, interval, region, featured, loading, on
       <p className="plan-description">{plan.description}</p>
 
       <div className="plan-price">
-        {amount !== undefined ? formatPrice(amount, region.currency, region.locale) : '—'}
+        {amount !== undefined ? (
+          formatPrice(amount, region.currency, region.locale)
+        ) : (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="visually-hidden">Not available in this currency</span>
+          </>
+        )}
         <span className="plan-period">/{interval === 'monthly' ? 'month' : 'year'}</span>
       </div>
       <p className="plan-subprice">
@@ -37,7 +47,15 @@ export default function PlanCard({ plan, interval, region, featured, loading, on
         ))}
       </ul>
 
-      <button className="subscribe-button" disabled={loading || amount === undefined} onClick={() => onSubscribe(price.lookupKey)}>
+      <button
+        type="button"
+        className="subscribe-button"
+        aria-disabled={unavailable}
+        aria-busy={loading}
+        onClick={() => {
+          if (!unavailable) onSubscribe(price.lookupKey);
+        }}
+      >
         {loading ? 'Redirecting to checkout…' : `Subscribe to ${plan.name}`}
       </button>
     </div>

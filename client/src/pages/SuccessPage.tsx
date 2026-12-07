@@ -27,7 +27,11 @@ export default function SuccessPage() {
     return <ResultCard icon="⚠️" title="We couldn't confirm your payment" message={error} />;
   }
   if (!session) {
-    return <p className="loading">Confirming your payment…</p>;
+    return (
+      <p className="loading" role="status">
+        Confirming your payment…
+      </p>
+    );
   }
 
   const complete = session.status === 'complete';
@@ -94,12 +98,15 @@ function paidMessage(session: SessionSummary): string {
 function ResultCard({ icon, title, message, children }: { icon: string; title: string; message: string; children?: ReactNode }) {
   return (
     <div className="result-card">
-      <div className="result-icon">{icon}</div>
+      {/* Decorative: the heading already says what happened */}
+      <div className="result-icon" aria-hidden="true">
+        {icon}
+      </div>
       <h1>{title}</h1>
       <p>{message}</p>
       {children}
       <Link to="/" className="back-link">
-        ← Back to plans
+        <span aria-hidden="true">←</span> Back to plans
       </Link>
     </div>
   );
