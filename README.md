@@ -29,6 +29,29 @@ success page that confirms with Stripe that the payment went through.
 Which payment methods appear on Checkout depends on the region you picked and on your device and browser.
 For example, Apple Pay only shows in Safari on Apple devices with a card in Wallet.
 
+### Test Approval Screens
+
+Many payment methods need the customer to approve the payment somewhere else: in their bank, wallet or
+pay-later app. In test mode there's no real app to send you to, so a stand-in screen appears instead.
+These screens come from Stripe or its partners, not this app, and nothing is charged.
+
+| What You See | Payment Methods | What to Do |
+|---|---|---|
+| Checkout sends you to a separate Stripe **"test payment page"** | Europe: iDEAL, Satispay · South Korea: Kakao Pay, Naver Pay, Local card (Korean cards) | **Authorize Test Payment** to succeed, or **Fail Test Payment** to test a failure |
+| A pop-up over Checkout with a blurred QR code | Pix (Brazil) · Cash App Pay (US) | **Simulate scan** to approve; the **X** closes it without paying. For Pix, the button under the form says **Reveal QR Code** |
+| A "Check your bank's app" pop-up | BLIK (Poland) | Type any 6-digit code, such as `123456`, before submitting. The test approves on its own after a few seconds |
+| A grid of test banks inside Checkout | US bank account (ACH Direct Debit) | Pick a test bank, such as **Test (Non-OAuth)**, and follow its prompts |
+| A separate **Amazon Pay Sandbox** window | Amazon Pay (US, button at the top of Checkout) | Sign in with an Amazon Pay sandbox account, or choose **Create your Amazon account** to make one |
+| Klarna's test site, starting with a phone number | Klarna (US) | Follow Klarna's prompts using Stripe's [Klarna test data](https://docs.stripe.com/payments/klarna/accept-a-payment?payment-ui=checkout) |
+| A **"3D Secure 2 Test Page"** pop-up | Card `4000 0025 0000 3155` | **Complete** to succeed, or **Fail** to test a failure |
+
+Regular cards (such as `4242 4242 4242 4242`) and SEPA Direct Debit (you type an IBAN) go straight to the
+success page with no approval screen. Apple Pay, Google Pay and Link open their own wallet or sign-in prompts.
+
+After approving, you land on the success page. The Stripe test payment page also has a note about relying
+on webhooks. It's aimed at developers: returning from the redirect doesn't prove the payment succeeded,
+which is why the success page asks Stripe for the payment status.
+
 ## How It Works
 
 ```
