@@ -42,7 +42,7 @@ code { background: var(--surface-raised); padding: 2px 6px; border-radius: 6px; 
    Lime on the dark page is over 14:1, so it stands out on every background. */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Lime buttons get a light ring instead, so it doesn't blend into the button. */
-.subscribe-button:focus-visible { outline-color: var(--text); }
+.subscribe-button:focus-visible, .button-danger:focus-visible { outline-color: var(--text); }
 /* Text for screen readers only: hidden visually, still read aloud. */
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -60,11 +60,13 @@ code { background: var(--surface-raised); padding: 2px 6px; border-radius: 6px; 
 }
 main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 48px; }
 
-.header { padding: 16px 32px; background: color-mix(in srgb, var(--header-bg) 85%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+.header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 32px; background: color-mix(in srgb, var(--header-bg) 85%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
 .logo { text-decoration: none; }
 .logo-lockup { display: inline-flex; align-items: center; gap: 10px; }
 .logo-text { color: var(--text); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; text-transform: uppercase; font-style: italic; }
 .logo-highlight { color: var(--accent); }
+.header-link { color: var(--text); font-weight: 600; text-decoration: none; padding: 8px 16px; border: 1px solid var(--control-border); border-radius: 999px; }
+.header-link:hover { border-color: var(--accent); color: var(--accent); }
 
 .footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
 
@@ -80,9 +82,9 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 
 
 .controls { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
 
-.billing-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--control-border); border-radius: 999px; padding: 4px; }
-.billing-toggle button { border: 0; background: transparent; color: var(--text-muted); padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
-.billing-toggle button.active { background: var(--accent-2); color: var(--on-accent-2); }
+.segmented-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--control-border); border-radius: 999px; padding: 4px; }
+.segmented-toggle button { border: 0; background: transparent; color: var(--text-muted); padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+.segmented-toggle button.active { background: var(--accent-2); color: var(--on-accent-2); }
 .badge { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
 
 .region-picker { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; }
@@ -141,3 +143,71 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px 
 .receipt dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
 .back-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+/* ---------- Buttons used on the account page ---------- */
+.button-secondary, .button-danger { border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.button-secondary { background: transparent; color: var(--text); border: 1px solid var(--control-border); }
+.button-secondary:hover { border-color: var(--text); }
+/* Red is only used for the button that ends a subscription. White on this red is 4.7:1; the hover color is darker, not lighter, to stay above 4.5:1. */
+.button-danger { background: #d93036; color: #fff; border: 1px solid #d93036; }
+.button-danger:hover { background: #b9262c; border-color: #b9262c; }
+.button-danger[aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Login page ---------- */
+.login-card { text-align: left; }
+.login-card h1, .login-card > p { text-align: center; }
+.login-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.login-form label { font-weight: 600; }
+.login-form input { background: var(--surface-raised); color: var(--text); border: 1px solid var(--control-border); border-radius: 10px; padding: 12px 14px; font: inherit; }
+.login-form .notice { margin: 0; }
+.login-form .subscribe-button { margin-top: 6px; }
+.login-card .demo-note { font-size: 0.85rem; margin: 0; }
+
+/* ---------- Account page ---------- */
+.account-page { max-width: 760px; margin: 0 auto; padding-top: 48px; }
+.account-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+.account-header h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+.account-email { color: var(--text-muted); margin: 4px 0 0; overflow-wrap: anywhere; }
+.account-page h2 { font-size: 1.2rem; margin: 32px 0 12px; }
+.account-page .notice { margin: 0 0 16px; }
+.account-page .notice a, .account-empty a { color: var(--accent); font-weight: 600; }
+.account-empty { color: var(--text-muted); }
+
+.subscription-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
+.subscription-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.subscription-card h3 { margin: 0; font-size: 1.3rem; }
+.subscription-interval { color: var(--text-muted); font-weight: 500; }
+.subscription-price { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 0; }
+.subscription-detail { color: var(--text-muted); margin: 12px 0 20px; }
+.subscription-detail:empty { display: none; }
+
+/* Status badges. Each text color is at least 4.5:1 on its tinted background. */
+.status-badge { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--surface-raised); color: var(--text-muted); }
+.status-active, .status-trialing { background: var(--accent); color: var(--on-accent); }
+.status-ending { background: var(--accent-2); color: var(--on-accent-2); }
+.status-past_due, .status-unpaid, .status-incomplete { background: #ffb224; color: var(--on-accent); }
+
+.confirm-cancel { background: var(--surface-raised); border-radius: 10px; padding: 16px; }
+.confirm-cancel p { margin: 0 0 12px; }
+.confirm-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Billing history. Scrolls sideways on narrow phones instead of squashing the columns.
+   position: relative keeps the table's screen-reader-only text inside the scroll box, so it can't widen the page. */
+.table-scroll { position: relative; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.billing-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.billing-table th { text-align: left; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+.billing-table th, .billing-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.billing-table tbody tr:last-child td { border-bottom: 0; }
+.invoice-status { font-weight: 600; }
+.invoice-paid { color: var(--accent); }
+.invoice-open, .invoice-uncollectible { color: #ffb224; }
+.invoice-links { text-align: right; }
+.invoice-links a { color: var(--accent); font-weight: 600; margin-left: 14px; }
+
+/* ---------- Account page: portal toggle and card buttons ---------- */
+.view-choice { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.view-choice > span { font-weight: 600; }
+.login-card .view-hint { color: var(--text-muted); font-size: 0.85rem; margin: 0; text-align: center; }
+.card-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.card-actions .subscribe-button { padding: 10px 16px; }
+.button-secondary[aria-disabled='true'] { opacity: 0.6; cursor: wait; }

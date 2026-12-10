@@ -70,6 +70,13 @@ export default function SuccessPage() {
         <dt>Subscription status</dt>
         <dd>{session.subscriptionStatus}</dd>
       </dl>
+      {session.customerEmail && (
+        <p>
+          <Link to={`/login?email=${encodeURIComponent(session.customerEmail)}`} className="back-link">
+            Manage your subscription
+          </Link>
+        </p>
+      )}
     </ResultCard>
   );
 }

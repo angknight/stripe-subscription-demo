@@ -5,7 +5,9 @@
 No Bench is a demo subscription store for a global sports-streaming service. Customers pick a plan
 (Standard or Premium), billed **monthly or annually**, in their **region's currency**. They pay on
 **Stripe-hosted Checkout** with the payment methods people actually use in that region, then land on a
-success page that confirms with Stripe that the payment went through.
+success page that confirms with Stripe that the payment went through. Later, they can **log in** to see
+their subscription status and billing history, and cancel, either on No Bench's own account page or on
+**Stripe's hosted customer portal** (a switch on the login page picks which).
 
 > The demo runs in Stripe **test mode**: no real money moves and no real card is charged.
 > Use the test card numbers below, never a real card.
@@ -17,6 +19,12 @@ success page that confirms with Stripe that the payment went through.
 3. Click **Subscribe** on a plan. You're taken to Stripe's hosted Checkout page.
 4. Pay with one of the test details below. Any email works; use any future expiry date, any CVC and any postal code.
 5. You land back on the No Bench success page, which shows the plan, amount and subscription status.
+6. Click **Manage your subscription** (or **Log in** at the top of any page) and enter the email you used
+   at Checkout. The account page shows each subscription's status and renewal date, the billing history
+   with links to Stripe's invoices and PDFs, and a **Cancel subscription** button.
+7. To compare with Stripe's ready-made version, set **Show my account on** to **Stripe portal** before
+   logging in, or click **Manage in Stripe portal** on any subscription. **Return to No Bench** in the
+   portal brings you back. The login page remembers your choice.
 
 | Scenario | What to Enter on Checkout | What You'll See |
 |---|---|---|
@@ -25,6 +33,8 @@ success page that confirms with Stripe that the payment went through.
 | Declined card | Card `4000 0000 0000 9995` | Checkout shows an error and lets you try again |
 | Bank debit (region: Europe) | Choose SEPA Direct Debit, IBAN `DE89370400440532013000` | Success page: "Payment processing" (bank debits take days to clear) |
 | Cancel | Click the back arrow at the top of Checkout | Back on the pricing page with a "Checkout canceled" message |
+| Cancel a subscription | **Log in** → **Cancel subscription** → **Yes, cancel** | "Canceled" badge and the date you can watch until; **Keep my subscription** undoes it |
+| Stripe customer portal | **Log in** with **Stripe portal** selected | Stripe's hosted portal: your subscriptions, payment method, billing history, cancel or pause |
 
 Which payment methods appear on Checkout depends on the region you picked and on your device and browser.
 Wallets in particular vary: Stripe shows Apple Pay, Google Pay and Link only where your browser and device can use them.
@@ -68,6 +78,16 @@ which is why the success page asks Stripe for the payment status.
              ── GET /api/checkout-sessions/:id ▶ checkout.sessions.retrieve ─▶ "complete" + "paid"?
 
                                      POST /api/webhook ◀──────────────────────── events (logged)
+
+ LoginPage / AccountPage
+   type the email used at Checkout
+             ── POST /api/account { email } ▶ customers.list(email) ──────────▶ Customers
+                                               subscriptions.list, invoices.list   Subscriptions, Invoices
+   click Cancel
+             ── POST /api/account/subscriptions/:id/cancel ▶ subscriptions.update(cancel_at_period_end)
+   pick "Stripe portal"
+             ── POST /api/account/portal-session ▶ billingPortal.sessions.create ──▶ hosted customer portal
+ window.location = session.url ◀─── { url }                       "Return to No Bench" ─▶ /account
 ```
 
 The React app and the Express API are deployed together on Vercel: the app as static files, the API as a
@@ -85,10 +105,28 @@ Key design choices:
   summary side, navy button, Inter font) so Stripe's hosted page matches the site. The icon is in
   `client/public/brand/`; Stripe loads it from the live site, since it can't reach localhost.
 - **The success page asks Stripe**, not the URL, whether the session is paid. It doesn't depend on webhooks.
+- **The account page reads straight from Stripe, with a demo login.** Stripe already stores the Customers,
+  Subscriptions and Invoices, so there's no database. To log in, you type the email you used at Checkout,
+  and the browser sends it with each request. There's no password or code, so anyone who knows the email
+  could manage that subscription. That's acceptable only because the demo runs in test mode. A real app would
+  first prove the email is yours (a one-time code or magic link), then keep you logged in with a signed
+  session cookie. The server still checks that a subscription belongs to the email before changing it.
+  Checkout creates a new Customer for each checkout, so the page gathers everything under that email.
+- **Cancel takes effect at the end of the paid period** (`cancel_at_period_end`). The customer keeps
+  watching until then, isn't charged again, and can undo it with **Keep my subscription**.
+- **Two account pages, side by side.** No Bench's own page is built on the Stripe API: full control over
+  the design and the flow, but every feature is code we maintain. **Stripe's customer portal** is almost
+  no code (one API call creates a short-lived link), Stripe keeps it up to date, and its features are
+  switched on in the Dashboard (Settings → Billing → Customer portal). This demo's portal also lets
+  customers pause, update their payment method, edit their details, and say why they're canceling.
+  Its name, logo and colors come from the account's Dashboard branding, not from code like Checkout's.
+  A portal session shows one Stripe Customer, so with several Customers under one email, the portal
+  opens for the one with the newest running subscription, or for the subscription whose button you click.
+  If you change your email in the portal, log in with the new one afterwards.
 - **Webhooks are verified and logged.** That's the place to save subscriptions to a database later.
 - **The site works with a keyboard and screen readers.** Every control has a visible focus ring, the
-  Monthly/Annual switch uses the arrow keys like standard radio buttons, messages are announced when they
-  appear, and colors meet WCAG AA contrast.
+  Monthly/Annual and account-page switches use the arrow keys like standard radio buttons, messages are
+  announced when they appear, and colors meet WCAG AA contrast.
 - **Managed Payments is turned off on every session.** Some Stripe accounts now enable Managed Payments
   (Stripe as the merchant of record) by default. It requires a tax code on every product and supports
   only a short list of payment methods, which would remove most of the local methods below. This store
@@ -174,14 +212,17 @@ server/
     routes/plans.ts           GET  /api/plans
     routes/checkoutSessions.ts POST /api/checkout-sessions, GET /api/checkout-sessions/:id
     routes/webhook.ts         POST /api/webhook
+    routes/account.ts         POST /api/account, .../subscriptions/:id/cancel and /resume, .../portal-session
   test/api.test.ts            API tests (Stripe is faked)
   test/priceMigration.test.ts Tests for priceMigration.ts
   test/helpers.ts             Shared test helpers
 client/                       React app, built with Vite
   public/brand/               Checkout icon (Stripe loads it from the live site)
   src/
-    App.tsx                   Layout + routes (/ and /success)
+    App.tsx                   Layout + routes (/, /success, /login, /account)
     api.ts                    All calls to our API
+    accountEmail.ts           Remembers the logged-in email for this browser tab
+    accountView.ts            Remembers which account page to open (No Bench page or Stripe portal)
     types.ts                  Shapes of the API responses
     format.ts                 Formats amounts in the customer's currency
     format.test.ts            Tests for format.ts
@@ -190,7 +231,10 @@ client/                       React app, built with Vite
     config/regions.ts         Region picker options
     pages/PricingPage.tsx     Pick region, billing period and plan
     pages/SuccessPage.tsx     Confirms the payment with the server
-    components/               Logo, PlanCard, BillingToggle, RegionPicker
+    pages/LoginPage.tsx       Demo login with the email used at Checkout
+    pages/AccountPage.tsx     Subscription status, billing history, cancel
+    components/               Logo, PlanCard, RegionPicker, SegmentedToggle (shared by
+                              BillingToggle and the account page switch)
 ```
 
 ## Automated Tests
@@ -213,6 +257,11 @@ They check that:
 - a price migration moves each subscription to the current price for its plan and billing period, and
   skips ones already up to date, ending, schedule-managed, or in a currency the new price doesn't offer
 - the webhook rejects unsigned events and accepts correctly signed ones (using Stripe's real signature code)
+- the account endpoint finds every Customer with an email (whatever its capitalization), merges their
+  subscriptions and invoices newest first, and shows each amount in the subscription's own currency
+- cancel and resume set `cancel_at_period_end`, and refuse subscriptions that have ended or belong to another email
+- a customer portal session opens for the right Customer and returns to the account page, and never for
+  another email's subscription
 - prices are formatted in each region's style (`$9.99`, `9,99 €`, `R$ 49,90`), including the won, which has no cents (`₩12,900`),
   and dates are written the local way (`December 4, 2026`, `4. Dezember 2026`)
 
@@ -229,3 +278,6 @@ echo "STRIPE_SECRET_KEY=sk_test_..." > .env  # use your own test key
 npm run seed                                 # creates the plans in your Stripe account
 npm run dev                                  # then visit http://localhost:5173
 ```
+
+For the **Stripe portal** option, turn on the customer portal once in your Dashboard
+(Settings → Billing → Customer portal → Save). The code uses its default settings.

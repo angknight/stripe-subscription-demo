@@ -9,6 +9,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { webhookRouter } from './routes/webhook.js';
 import { plansRouter } from './routes/plans.js';
 import { checkoutSessionsRouter } from './routes/checkoutSessions.js';
+import { accountRouter } from './routes/account.js';
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/webhook', webhookRouter);
 app.use(express.json());
 app.use('/api/plans', plansRouter);
 app.use('/api/checkout-sessions', checkoutSessionsRouter);
+app.use('/api/account', accountRouter);
 
 // 3. Any error thrown in a route ends up here. Log the details, send the browser a simple message.
 const handleErrors: ErrorRequestHandler = (err, _req, res, _next) => {
